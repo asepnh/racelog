@@ -160,9 +160,16 @@ button:disabled {
 
 .review-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
-  grid-template-rows: auto auto auto;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
   gap: 14px;
+}
+
+.chart-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
 }
 
 .chart-box {
@@ -179,9 +186,8 @@ button:disabled {
   background: var(--panel);
   border-radius: 10px;
   padding: 8px;
-  grid-column: 2;
-  grid-row: 1 / 4;
-  justify-self: start;
+  height: 600px;
+  box-sizing: border-box;
 }
 
 .empty-state {

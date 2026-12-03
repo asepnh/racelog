@@ -11,6 +11,7 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [lap, setLap] = useState<string>("all");
   const [loading, setLoading] = useState(true);
+  const [hoverT, setHoverT] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -32,6 +33,7 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
 
   const filtered =
     lap === "all" ? samples : samples.filter((s) => s.lap === Number(lap));
+  const handleHover = (sample: Sample | null) => setHoverT(sample ? sample.t : null);
 
   async function onDelete() {
     await fetch(`/api/sessions/${sessionId}`, { method: "DELETE" });
@@ -56,30 +58,35 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
       </div>
 
       <div className="review-grid">
-        <div className="chart-box">
-          <LineChart
-            samples={filtered}
-            series={[{ key: "speed_kph", label: "Speed (km/h)", color: "#3fb6ff" }]}
-          />
-        </div>
-        <div className="chart-box">
-          <LineChart
-            samples={filtered}
-            series={[{ key: "rpm", label: "RPM", color: "#ff9f40" }]}
-          />
-        </div>
-        <div className="chart-box">
-          <LineChart
-            samples={filtered}
-            series={[
-              { key: "throttle", label: "Throttle", color: "#3fd17a" },
-              { key: "brake", label: "Brake", color: "#ff4f4f" },
-              { key: "steering", label: "Steering", color: "#ffcc3f" },
-            ]}
-          />
+        <div className="chart-stack">
+          <div className="chart-box">
+            <LineChart
+              samples={filtered}
+              series={[{ key: "speed_kph", label: "Speed (km/h)", color: "#3fb6ff" }]}
+              onHover={handleHover}
+            />
+          </div>
+          <div className="chart-box">
+            <LineChart
+              samples={filtered}
+              series={[{ key: "rpm", label: "RPM", color: "#ff9f40" }]}
+              onHover={handleHover}
+            />
+          </div>
+          <div className="chart-box">
+            <LineChart
+              samples={filtered}
+              series={[
+                { key: "throttle", label: "Throttle", color: "#3fd17a" },
+                { key: "brake", label: "Brake", color: "#ff4f4f" },
+                { key: "steering", label: "Steering", color: "#ffcc3f" },
+              ]}
+              onHover={handleHover}
+            />
+          </div>
         </div>
         <div className="track-map-box">
-          <TrackMap samples={filtered} />
+          <TrackMap samples={filtered} highlightT={hoverT} />
         </div>
       </div>
     </div>

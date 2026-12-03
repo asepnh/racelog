@@ -21,14 +21,25 @@ interface Series {
   color: string;
 }
 
-export default function LineChart({ samples, series }: { samples: Sample[]; series: Series[] }) {
+export default function LineChart({
+  samples,
+  series,
+  onHover,
+}: {
+  samples: Sample[];
+  series: Series[];
+  /** Called with the sample nearest the cursor while hovering (or null on
+   * mouse-leave), so a parent can e.g. show where the car was on the
+   * track map. */
+  onHover?: (sample: Sample | null) => void;
+}) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const chartRef = useRef<Chart | null>(null);
 
   useEffect(() => {
     if (!canvasRef.current) return;
     chartRef.current?.destroy();
-    chartRef.current = new Chart(canvasRef.current, {
+    const chart = new Chart(canvasRef.current, {
       type: "line",
       data: {
         labels: samples.map((s) => s.t.toFixed(1)),
@@ -52,8 +63,29 @@ export default function LineChart({ samples, series }: { samples: Sample[]; seri
         plugins: { legend: { labels: { color: "#e6e9ef" } } },
       },
     });
-    return () => chartRef.current?.destroy();
-  }, [samples, series]);
+    chartRef.current = chart;
+
+    const canvas = canvasRef.current;
+    function handleMove(evt: MouseEvent) {
+      const elements = chart.getElementsAtEventForMode(evt, "index", { intersect: false }, false);
+      if (elements.length > 0) onHover?.(samples[elements[0].index] ?? null);
+    }
+    function handleLeave() {
+      onHover?.(null);
+    }
+    if (onHover) {
+      canvas.addEventListener("mousemove", handleMove);
+      canvas.addEventListener("mouseleave", handleLeave);
+    }
+
+    return () => {
+      if (onHover) {
+        canvas.removeEventListener("mousemove", handleMove);
+        canvas.removeEventListener("mouseleave", handleLeave);
+      }
+      chart.destroy();
+    };
+  }, [samples, series, onHover]);
 
   return <canvas ref={canvasRef} />;
 }
