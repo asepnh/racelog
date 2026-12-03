@@ -16,6 +16,11 @@ export interface Sample {
   // orientation.
   accel_long_g: number | null;
   accel_lat_g: number | null;
+  // Raw WGS84 coordinates, kept alongside pos_x/pos_y (locally-projected
+  // meters used for on-track math like lap detection) so the track map
+  // can be drawn over a real map/satellite tile layer.
+  lat: number | null;
+  lon: number | null;
 }
 
 export interface SessionSummary {

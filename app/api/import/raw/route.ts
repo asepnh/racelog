@@ -4,7 +4,7 @@ import type { Sample } from "@/lib/models";
 
 const SAMPLE_KEYS: (keyof Sample)[] = [
   "t", "pos_x", "pos_y", "speed_kph", "rpm", "throttle", "brake", "steering", "lap",
-  "accel_long_g", "accel_lat_g",
+  "accel_long_g", "accel_lat_g", "lat", "lon",
 ];
 
 function isValidSample(s: unknown): s is Sample {

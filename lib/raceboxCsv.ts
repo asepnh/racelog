@@ -109,6 +109,8 @@ export function parseRaceboxCsv(text: string): RaceboxImportResult {
       lap: lapRaw,
       accel_long_g: gxI !== undefined ? toFloat(r[gxI]) : null,
       accel_lat_g: gyI !== undefined ? toFloat(r[gyI]) : null,
+      lat,
+      lon,
     });
   }
 

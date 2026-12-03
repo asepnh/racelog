@@ -49,11 +49,15 @@ export function ensureSchema(): Promise<void> {
         steering DOUBLE PRECISION,
         lap INTEGER,
         accel_long_g DOUBLE PRECISION,
-        accel_lat_g DOUBLE PRECISION
+        accel_lat_g DOUBLE PRECISION,
+        lat DOUBLE PRECISION,
+        lon DOUBLE PRECISION
       );
 
       ALTER TABLE samples ADD COLUMN IF NOT EXISTS accel_long_g DOUBLE PRECISION;
       ALTER TABLE samples ADD COLUMN IF NOT EXISTS accel_lat_g DOUBLE PRECISION;
+      ALTER TABLE samples ADD COLUMN IF NOT EXISTS lat DOUBLE PRECISION;
+      ALTER TABLE samples ADD COLUMN IF NOT EXISTS lon DOUBLE PRECISION;
 
       CREATE INDEX IF NOT EXISTS idx_samples_session_t ON samples(session_id, t);
     `).then(() => undefined);
@@ -80,27 +84,27 @@ export async function createSession(
     // per sample, which matters once a session has thousands of rows.
     const cols = [
       "t", "pos_x", "pos_y", "speed_kph", "rpm", "throttle", "brake", "steering", "lap",
-      "accel_long_g", "accel_lat_g",
+      "accel_long_g", "accel_lat_g", "lat", "lon",
     ] as const;
     const arrays: Record<(typeof cols)[number], unknown[]> = {
       t: [], pos_x: [], pos_y: [], speed_kph: [], rpm: [], throttle: [], brake: [], steering: [], lap: [],
-      accel_long_g: [], accel_lat_g: [],
+      accel_long_g: [], accel_lat_g: [], lat: [], lon: [],
     };
     for (const s of samples) {
       for (const c of cols) arrays[c].push(s[c]);
     }
     await client.query(
-      `INSERT INTO samples (session_id, t, pos_x, pos_y, speed_kph, rpm, throttle, brake, steering, lap, accel_long_g, accel_lat_g)
+      `INSERT INTO samples (session_id, t, pos_x, pos_y, speed_kph, rpm, throttle, brake, steering, lap, accel_long_g, accel_lat_g, lat, lon)
        SELECT $1, * FROM unnest(
          $2::float8[], $3::float8[], $4::float8[], $5::float8[],
          $6::float8[], $7::float8[], $8::float8[], $9::float8[], $10::int[],
-         $11::float8[], $12::float8[]
+         $11::float8[], $12::float8[], $13::float8[], $14::float8[]
        )`,
       [
         sessionId,
         arrays.t, arrays.pos_x, arrays.pos_y, arrays.speed_kph,
         arrays.rpm, arrays.throttle, arrays.brake, arrays.steering, arrays.lap,
-        arrays.accel_long_g, arrays.accel_lat_g,
+        arrays.accel_long_g, arrays.accel_lat_g, arrays.lat, arrays.lon,
       ]
     );
     await client.query("COMMIT");
@@ -139,7 +143,7 @@ export async function getSession(id: number) {
 export async function getSamples(id: number): Promise<Sample[]> {
   await ensureSchema();
   const { rows } = await getPool().query(
-    `SELECT t, pos_x, pos_y, speed_kph, rpm, throttle, brake, steering, lap, accel_long_g, accel_lat_g
+    `SELECT t, pos_x, pos_y, speed_kph, rpm, throttle, brake, steering, lap, accel_long_g, accel_lat_g, lat, lon
      FROM samples WHERE session_id = $1 ORDER BY t`,
     [id]
   );

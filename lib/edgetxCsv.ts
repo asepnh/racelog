@@ -288,6 +288,8 @@ export function parseEdgeTxCsv(text: string, mapping: ImportMapping): ImportResu
     // g-force source. Populated later if merged with a RaceBox session.
     accel_long_g: null,
     accel_lat_g: null,
+    lat: latlon[i]?.[0] ?? null,
+    lon: latlon[i]?.[1] ?? null,
   }));
 
   return { samples, warnings };
