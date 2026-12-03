@@ -48,7 +48,19 @@ function SatelliteTrackMap({ points }: { points: GeoSample[] }) {
 
       if (!mapRef.current) {
         mapRef.current = L.map(container, { attributionControl: true });
-        L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 20 }).addTo(mapRef.current);
+        L.tileLayer(TILE_URL, {
+          attribution: TILE_ATTRIBUTION,
+          // Esri's actual imagery resolution varies by location and often
+          // doesn't go past ~19 -- requesting a tile finer than that gets
+          // back an explicit "Map data not available" placeholder. Letting
+          // Leaflet zoom the UI in further than that (maxZoom) while
+          // capping real tile requests at maxNativeZoom makes it upscale
+          // the last real tile instead of showing that placeholder, which
+          // matters here since a small RC track makes fitBounds zoom in
+          // very close.
+          maxZoom: 22,
+          maxNativeZoom: 19,
+        }).addTo(mapRef.current);
       }
       const map = mapRef.current;
 
