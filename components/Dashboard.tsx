@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { Sample, SessionSummary } from "@/lib/models";
-import LineChart from "@/components/LineChart";
+import LineChart, { type ZoomRange } from "@/components/LineChart";
 import TrackMap from "@/components/TrackMap";
 
 export default function Dashboard({
@@ -22,7 +22,15 @@ export default function Dashboard({
   const [loadedFor, setLoadedFor] = useState<number | null>(initialSessionId);
   const [lap, setLap] = useState<string>("all");
   const [hoverT, setHoverT] = useState<number | null>(null);
+  const [zoomRange, setZoomRange] = useState<ZoomRange | null>(null);
   const loading = selected !== null && selected !== loadedFor;
+
+  // The zoom window is a range of indices into `filtered`; a different
+  // session or lap filter changes what those indices mean, so drop it
+  // rather than leave a stale/out-of-range window applied.
+  useEffect(() => {
+    setZoomRange(null);
+  }, [loadedFor, lap]);
 
   useEffect(() => {
     if (selected === null || selected === loadedFor) return;
@@ -80,6 +88,9 @@ export default function Dashboard({
             <button type="button">Export to MoTeC (.ld)</button>
           </a>
         )}
+        {zoomRange && (
+          <button type="button" onClick={() => setZoomRange(null)}>Reset Zoom</button>
+        )}
         {loading && <span className="status">Loading...</span>}
       </div>
 
@@ -90,6 +101,8 @@ export default function Dashboard({
               samples={filtered}
               series={[{ key: "speed_kph", label: "Speed (km/h)", color: "#3fb6ff" }]}
               onHover={handleHover}
+              zoomRange={zoomRange}
+              onZoomChange={setZoomRange}
             />
           </div>
           <div className="chart-box">
@@ -97,6 +110,8 @@ export default function Dashboard({
               samples={filtered}
               series={[{ key: "rpm", label: "RPM", color: "#ff9f40" }]}
               onHover={handleHover}
+              zoomRange={zoomRange}
+              onZoomChange={setZoomRange}
             />
           </div>
           <div className="chart-box">
@@ -108,6 +123,8 @@ export default function Dashboard({
                 { key: "steering", label: "Steering", color: "#ffcc3f" },
               ]}
               onHover={handleHover}
+              zoomRange={zoomRange}
+              onZoomChange={setZoomRange}
             />
           </div>
         </div>

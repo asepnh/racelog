@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "chart.js": "^4.6.1",
+    "chartjs-plugin-zoom": "^3.0.2",
+    "hammerjs": "^2.0.10",
     "leaflet": "^1.9.4",
     "next": "16.4.5",
     "pg": "^8.23.1",

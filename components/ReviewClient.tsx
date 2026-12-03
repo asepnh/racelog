@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Sample } from "@/lib/models";
-import LineChart from "@/components/LineChart";
+import LineChart, { type ZoomRange } from "@/components/LineChart";
 import TrackMap from "@/components/TrackMap";
 
 export default function ReviewClient({ sessionId }: { sessionId: number }) {
@@ -12,6 +12,14 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
   const [lap, setLap] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [hoverT, setHoverT] = useState<number | null>(null);
+  const [zoomRange, setZoomRange] = useState<ZoomRange | null>(null);
+
+  // The zoom window is a range of indices into `filtered`; a different
+  // lap filter changes what those indices mean, so drop it rather than
+  // leave a stale/out-of-range window applied.
+  useEffect(() => {
+    setZoomRange(null);
+  }, [lap]);
 
   useEffect(() => {
     let cancelled = false;
@@ -54,6 +62,9 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
         <a href={`/api/sessions/${sessionId}/export/motec`}>
           <button type="button">Export to MoTeC (.ld)</button>
         </a>
+        {zoomRange && (
+          <button type="button" onClick={() => setZoomRange(null)}>Reset Zoom</button>
+        )}
         <button onClick={onDelete}>Delete Session</button>
       </div>
 
@@ -64,6 +75,8 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
               samples={filtered}
               series={[{ key: "speed_kph", label: "Speed (km/h)", color: "#3fb6ff" }]}
               onHover={handleHover}
+              zoomRange={zoomRange}
+              onZoomChange={setZoomRange}
             />
           </div>
           <div className="chart-box">
@@ -71,6 +84,8 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
               samples={filtered}
               series={[{ key: "rpm", label: "RPM", color: "#ff9f40" }]}
               onHover={handleHover}
+              zoomRange={zoomRange}
+              onZoomChange={setZoomRange}
             />
           </div>
           <div className="chart-box">
@@ -82,6 +97,8 @@ export default function ReviewClient({ sessionId }: { sessionId: number }) {
                 { key: "steering", label: "Steering", color: "#ffcc3f" },
               ]}
               onHover={handleHover}
+              zoomRange={zoomRange}
+              onZoomChange={setZoomRange}
             />
           </div>
         </div>
