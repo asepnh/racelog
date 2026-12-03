@@ -6,7 +6,9 @@
 import type { Sample } from "./models";
 import { buildLdFile, type MotecChannel } from "./motecLd";
 
-type FieldKey = "pos_x" | "pos_y" | "speed_kph" | "rpm" | "throttle" | "brake" | "steering";
+type FieldKey =
+  | "pos_x" | "pos_y" | "speed_kph" | "rpm" | "throttle" | "brake" | "steering"
+  | "accel_long_g" | "accel_lat_g";
 
 const CHANNEL_DEFS: Record<FieldKey, { name: string; shortName: string; unit: string; scale?: number }> = {
   speed_kph: { name: "Ground Speed", shortName: "Speed", unit: "km/h" },
@@ -19,6 +21,8 @@ const CHANNEL_DEFS: Record<FieldKey, { name: string; shortName: string; unit: st
   steering: { name: "Steering Ratio", shortName: "Steer", unit: "ratio" },
   pos_x: { name: "GPS Pos X", shortName: "PosX", unit: "m" },
   pos_y: { name: "GPS Pos Y", shortName: "PosY", unit: "m" },
+  accel_long_g: { name: "Accel Longitudinal", shortName: "AccelX", unit: "g" },
+  accel_lat_g: { name: "Accel Lateral", shortName: "AccelY", unit: "g" },
 };
 
 function median(values: number[]): number {

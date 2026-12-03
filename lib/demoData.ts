@@ -37,6 +37,8 @@ export function generateDemoSamples(): Sample[] {
       brake,
       steering,
       lap,
+      accel_long_g: (throttle - brake) * 0.8,
+      accel_lat_g: Math.sin(angle * 2) * 0.6,
     });
   }
   return samples;

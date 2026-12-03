@@ -10,6 +10,12 @@ export interface Sample {
   brake: number | null;
   steering: number | null;
   lap: number | null;
+  // IMU-measured g-force, e.g. from a RaceBox Micro -- not derived from
+  // GPS. Longitudinal: positive = accelerating, negative = braking.
+  // Lateral: positive/negative = left/right turn, sign depends on mount
+  // orientation.
+  accel_long_g: number | null;
+  accel_lat_g: number | null;
 }
 
 export interface SessionSummary {

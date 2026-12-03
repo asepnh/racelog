@@ -105,12 +105,27 @@ function projectLocalXY(lat: number, lon: number, lat0: number, lon0: number): [
   return [x, y];
 }
 
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+// Handles two raw encodings EdgeTX logs can use for the same stick:
+// logical mixer channels (ST/TH/etc.) are already signed and roughly
+// zero-centered (e.g. -1024..1024), but raw CH(us) columns are PWM
+// pulse-width (e.g. 988..2012, centered on ~1500, never near zero). A
+// channel with no real negative swing is assumed to be the latter and
+// gets re-centered on its median (i.e. "stick neutral") before scaling,
+// since dividing straight through would treat neutral as near-full-deflection.
 function normalizeChannel(values: (number | null)[]): (number | null)[] {
   const present = values.filter((v): v is number => v !== null);
   if (present.length === 0) return values;
-  const peak = Math.max(1, ...present.map((v) => Math.abs(v)));
-  const scale = peak <= 1.5 ? 1 : peak;
-  return values.map((v) => (v === null ? null : Math.max(-1, Math.min(1, v / scale))));
+  const hasNegative = present.some((v) => v < -50);
+  const hasPositive = present.some((v) => v > 50);
+  const center = hasNegative && hasPositive ? 0 : median(present);
+  const peak = Math.max(1, ...present.map((v) => Math.abs(v - center)));
+  return values.map((v) => (v === null ? null : Math.max(-1, Math.min(1, (v - center) / peak))));
 }
 
 function smooth(values: (number | null)[], window: number): (number | null)[] {
@@ -269,6 +284,10 @@ export function parseEdgeTxCsv(text: string, mapping: ImportMapping): ImportResu
     brake: brakeFinal[i],
     steering: steeringFinal[i],
     lap: laps[i],
+    // No IMU on this path -- EdgeTX + a position-mode GPS sensor has no
+    // g-force source. Populated later if merged with a RaceBox session.
+    accel_long_g: null,
+    accel_lat_g: null,
   }));
 
   return { samples, warnings };
